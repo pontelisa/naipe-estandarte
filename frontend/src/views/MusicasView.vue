@@ -113,6 +113,17 @@ function isGifOuImg(u) {
 function isVideo(u) {
   return /\.(mp4|webm|ogg)(\?.*)?$/i.test(u)
 }
+
+async function moverCoreo(idx, dir) {
+  const m = musicaAberta.value
+  if (!m) return
+  const cs = [...(m.cs || [])]
+  const novoIdx = idx + dir
+  if (novoIdx < 0 || novoIdx >= cs.length) return
+  ;[cs[idx], cs[novoIdx]] = [cs[novoIdx], cs[idx]]
+  await atualizar('musicas', m.id, { cs })
+}
+
 </script>
 
 <template>
@@ -175,7 +186,7 @@ function isVideo(u) {
       <p v-if="musicaAberta.notas">{{ musicaAberta.notas }}</p>
 
       <h3>Coreografias</h3>
-      <div v-for="c in (musicaAberta.cs || [])" :key="c.id" class="card" style="margin-bottom: 8px">
+        <div v-for="(c, idx) in (musicaAberta.cs || [])" :key="c.id" class="card" style="margin-bottom: 8px">
         <div class="row" style="justify-content: space-between">
           <b>{{ c.nome }}</b>
           <span class="tag" :class="c.estado === 'Ativo' ? 'ok' : 'off'">{{ c.estado }}</span>
@@ -233,7 +244,9 @@ function isVideo(u) {
         </div>
 
         <div class="row" style="justify-content: flex-end; margin-top: 8px">
-          <button @click="abrirCoreo(c)">Editar</button>
+          <button type="button" :disabled="idx === 0" @click="moverCoreo(idx, -1)" title="Subir">↑</button>
+          <button type="button" :disabled="idx === (musicaAberta.cs || []).length - 1" @click="moverCoreo(idx, 1)" title="Descer">↓</button>
+          <button type="button" @click="abrirCoreo(c)">Editar</button>
         </div>
       </div>
       <div v-if="!(musicaAberta.cs || []).length" class="empty">Sem coreografias. Acrescenta a primeira.</div>

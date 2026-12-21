@@ -16,6 +16,7 @@ const form = ref({
   como: '',
   estandarte: ''
 })
+const membrosQueSabem = ref([])
 
 function quemSabe(passoId) {
   return state.membros.filter(m => m.sp && m.sp[passoId] === 'Sabe')
@@ -49,12 +50,14 @@ function abrirNovo() {
     como: '',
     estandarte: ''
   }
+  membrosQueSabem.value = []
   formAberto.value = true
 }
 
 function abrirEditar(p) {
   editandoId.value = p.id
   form.value = { midia: '', midiaTipo: '', ...p }
+  membrosQueSabem.value = quemSabe(p.id).map(m => m.id)
   formAberto.value = true
 }
 
@@ -70,11 +73,34 @@ async function aoEscolherMidia(e) {
   form.value.midiaTipo = data.tipo
 }
 
-
 async function guardar() {
   if (!form.value.nome) return
-  if (editandoId.value) await atualizar('passos', editandoId.value, form.value)
-  else await criar('passos', form.value)
+  let passoId = editandoId.value
+
+  if (passoId) {
+    await atualizar('passos', passoId, form.value)
+  } else {
+    const novo = await criar('passos', form.value)
+    passoId = novo?.id
+  }
+
+  // Atualiza quem sabe este passo no perfil de cada membro
+  if (passoId) {
+    for (const m of state.membros) {
+      const sp = { ...(m.sp || {}) }
+      const sabeAntes = sp[passoId] === 'Sabe'
+      const sabeAgora = membrosQueSabem.value.includes(m.id)
+
+      if (sabeAgora && !sabeAntes) {
+        sp[passoId] = 'Sabe'
+        await atualizar('membros', m.id, { sp })
+      } else if (!sabeAgora && sabeAntes) {
+        delete sp[passoId]
+        await atualizar('membros', m.id, { sp })
+      }
+    }
+  }
+
   formAberto.value = false
 }
 
@@ -206,6 +232,27 @@ async function apagar() {
 
       <label>Vídeos / links (um por linha)<textarea v-model="form.links"></textarea></label>
       <label>Como fazer<textarea v-model="form.como"></textarea></label>
+
+      <div style="margin-top: 12px">
+        <p class="sub" style="margin-bottom: 6px">Quem sabe este passo</p>
+        <div class="chips">
+          <label
+            v-for="m in state.membros"
+            :key="m.id"
+            class="tag"
+            style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+          >
+            <input
+              type="checkbox"
+              :value="m.id"
+              v-model="membrosQueSabem"
+              style="width: auto; margin: 0;"
+            />
+            {{ m.nome }}
+          </label>
+        </div>
+      </div>
+
       <div class="row" style="margin-top: 16px">
         <button class="pri" type="submit">Guardar</button>
         <button type="button" @click="formAberto = false">Cancelar</button>

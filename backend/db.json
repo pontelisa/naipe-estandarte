@@ -4,21 +4,27 @@
       "id": "nickstick",
       "nome": "NickStick",
       "rank": "Tuno",
-      "sp": {},
+      "sp": {
+        "munukin": "Sabe"
+      },
       "sc": {}
     },
     {
       "id": "rainho",
       "nome": "Rainho",
       "rank": "Instituno",
-      "sp": {},
+      "sp": {
+        "munukin": "Sabe"
+      },
       "sc": {}
     },
     {
       "id": "elisa",
       "nome": "Elisa",
       "rank": "Carrega",
-      "sp": {},
+      "sp": {
+        "munukin": "Sabe"
+      },
       "sc": {
         "hoyuag5": "Sabe"
       },
@@ -28,7 +34,9 @@
       "id": "xingola",
       "nome": "Xingola",
       "rank": "Carrega",
-      "sp": {},
+      "sp": {
+        "munukin": "Sabe"
+      },
       "sc": {
         "hoje0": "Sabe"
       }
@@ -37,7 +45,9 @@
       "id": "nuno",
       "nome": "Nuno",
       "rank": "Carrega",
-      "sp": {},
+      "sp": {
+        "munukin": "Sabe"
+      },
       "sc": {
         "hoje0": "Sabe"
       }
@@ -46,14 +56,18 @@
       "id": "supino",
       "nome": "Supino",
       "rank": "Carrega",
-      "sp": {},
+      "sp": {
+        "pizza": "Sabe"
+      },
       "sc": {}
     },
     {
       "id": "larissa",
       "nome": "Larissa",
       "rank": "Carrega",
-      "sp": {},
+      "sp": {
+        "pizza": "Sabe"
+      },
       "sc": {}
     },
     {
@@ -62,7 +76,9 @@
       "cor": "",
       "objetivos": "",
       "notas": "",
-      "sp": {},
+      "sp": {
+        "pizza": "Sabe"
+      },
       "sc": {},
       "id": "8959aoo"
     }
@@ -82,7 +98,9 @@
       "links": "",
       "como": "",
       "estandarte": "",
-      "id": "munukin"
+      "id": "munukin",
+      "midia": "",
+      "midiaTipo": ""
     }
   ],
   "estandartes": [
@@ -285,6 +303,17 @@
       "nome": "Acordes Apaixonados",
       "cs": [
         {
+          "nome": "yapa",
+          "estado": "Ativo",
+          "ini": "",
+          "fim": "",
+          "links": "",
+          "midia": "http://localhost:3000/uploads/1797864289454-922606.gif",
+          "midiaTipo": "image/gif",
+          "notas": "",
+          "id": "m9jxz9x"
+        },
+        {
           "nome": "kachow",
           "estado": "Ativo",
           "ini": "",
@@ -386,6 +415,24 @@
           "entra": "Baixos",
           "sai": "Baixos",
           "id": "dvaro8i"
+        },
+        {
+          "musica": "Povo Lusitano",
+          "coreo": "salto",
+          "pessoa": "Elisa",
+          "estandarte": "Fino Instituna Azul",
+          "entra": "Baixos",
+          "sai": "Baixos",
+          "id": "8rvdwo7"
+        },
+        {
+          "musica": "Povo Lusitano",
+          "coreo": "salto",
+          "pessoa": "Rainho",
+          "estandarte": "Fino Instituna Verde",
+          "entra": "Altos",
+          "sai": "Altos",
+          "id": "omv4g6m"
         }
       ]
     }
