@@ -1,8 +1,32 @@
+import multer from 'multer';
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+
+// Configuração de onde e com que nome guardar cada ficheiro
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname)
+    const nomeUnico = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`
+    cb(null, nomeUnico)
+  }
+})
+const upload = multer({ storage })
+
+// Permite ao frontend abrir os ficheiros em http://localhost:3000/uploads/...
+app.use('/uploads', express.static(uploadsDir))
+
+// Rota para fazer upload de um vídeo ou GIF
+app.post('/api/upload', upload.single('ficheiro'), (req, res) => {
+  if (!req.file) return res.status(400).json({ erro: 'Nenhum ficheiro enviado' })
+  res.json({
+    url: `http://localhost:3000/uploads/${req.file.filename}`,
+    tipo: req.file.mimetype
+  })
+})
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, 'db.json');
