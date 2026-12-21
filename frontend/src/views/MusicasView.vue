@@ -14,7 +14,16 @@ const form = ref({ nome: '', duracao: '', youtube: '', spotify: '', links: '', n
 
 const coreoAberto = ref(false)
 const coreoEditId = ref(null)
-const formCoreo = ref({ nome: '', estado: 'Ativo', ini: '', fim: '', links: '', notas: '' })
+const formCoreo = ref({
+  nome: '',
+  estado: 'Ativo',
+  ini: '',
+  fim: '',
+  links: '',
+  midia: '',
+  midiaTipo: '',
+  notas: ''
+})
 
 function ativas(m) {
   return (m.cs || []).filter(c => c.estado === 'Ativo').length
@@ -48,8 +57,21 @@ async function apagarMusica() {
 
 function abrirCoreo(c = null) {
   coreoEditId.value = c ? c.id : null
-  formCoreo.value = c ? { ...c } : { nome: '', estado: 'Ativo', ini: '', fim: '', links: '', notas: '' }
+  formCoreo.value = c
+    ? { midia: '', midiaTipo: '', ...c }
+    : { nome: '', estado: 'Ativo', ini: '', fim: '', links: '', midia: '', midiaTipo: '', notas: '' }
   coreoAberto.value = true
+}
+
+function aoEscolherMidiaCoreo(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    formCoreo.value.midia = reader.result
+    formCoreo.value.midiaTipo = file.type
+  }
+  reader.readAsDataURL(file)
 }
 
 async function guardarCoreo() {
@@ -72,6 +94,22 @@ async function apagarCoreo() {
   const cs = (m.cs || []).filter(x => x.id !== coreoEditId.value)
   await atualizar('musicas', m.id, { cs })
   coreoAberto.value = false
+}
+
+function linksList(str) {
+  return String(str || '').split('\n').map(x => x.trim()).filter(Boolean)
+}
+
+function normalizarUrl(u) {
+  return u.startsWith('http') ? u : 'https://' + u
+}
+
+function isGifOuImg(u) {
+  return /\.(gif|png|jpe?g|webp)(\?.*)?$/i.test(u)
+}
+
+function isVideo(u) {
+  return /\.(mp4|webm|ogg)(\?.*)?$/i.test(u)
 }
 </script>
 
@@ -101,8 +139,36 @@ async function apagarCoreo() {
     <template v-if="musicaAberta">
       <p class="sub" style="margin-bottom: 10px">{{ musicaAberta.duracao || 'duração por definir' }}</p>
       <div class="chips" style="margin-bottom: 12px">
-        <a v-if="musicaAberta.youtube" class="tag lk" :href="musicaAberta.youtube" target="_blank" rel="noopener">▶ YouTube</a>
-        <a v-if="musicaAberta.spotify" class="tag lk" :href="musicaAberta.spotify" target="_blank" rel="noopener">▶ Spotify</a>
+        <a v-if="musicaAberta.youtube" class="tag lk" :href="normalizarUrl(musicaAberta.youtube)" target="_blank" rel="noopener">▶ YouTube</a>
+        <a v-if="musicaAberta.spotify" class="tag lk" :href="normalizarUrl(musicaAberta.spotify)" target="_blank" rel="noopener">▶ Spotify</a>
+        <a
+          v-for="u in linksList(musicaAberta.links)"
+          :key="u"
+          class="tag lk"
+          :href="normalizarUrl(u)"
+          target="_blank"
+          rel="noopener"
+        >
+          ▶ {{ u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 32) }}
+        </a>
+      </div>
+      <div
+        v-for="u in linksList(musicaAberta.links).filter(x => isGifOuImg(x) || isVideo(x))"
+        :key="'midia-m-' + u"
+        style="margin-bottom: 10px"
+      >
+        <img
+          v-if="isGifOuImg(u)"
+          :src="normalizarUrl(u)"
+          style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+          loading="lazy"
+        />
+        <video
+          v-else-if="isVideo(u)"
+          :src="normalizarUrl(u)"
+          controls
+          style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+        ></video>
       </div>
       <p v-if="musicaAberta.notas">{{ musicaAberta.notas }}</p>
 
@@ -116,6 +182,54 @@ async function apagarCoreo() {
           {{ c.ini || c.fim ? `${c.ini || '?'}–${c.fim || '?'}` : 'Tempos por definir' }}
         </p>
         <p v-if="c.notas" style="margin: 4px 0">{{ c.notas }}</p>
+
+        <!-- Ficheiro carregado (vídeo ou GIF) -->
+        <div v-if="c.midia" style="margin-top: 8px">
+          <video
+            v-if="(c.midiaTipo || '').startsWith('video/')"
+            :src="c.midia"
+            controls
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+          ></video>
+          <img
+            v-else
+            :src="c.midia"
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+          />
+        </div>
+
+        <!-- Links externos e respetivas pré-visualizações -->
+        <div v-if="linksList(c.links).length" class="chips" style="margin-top: 6px">
+          <a
+            v-for="u in linksList(c.links)"
+            :key="u"
+            class="tag lk"
+            :href="normalizarUrl(u)"
+            target="_blank"
+            rel="noopener"
+          >
+            ▶ {{ u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 32) }}
+          </a>
+        </div>
+        <div
+          v-for="u in linksList(c.links).filter(x => isGifOuImg(x) || isVideo(x))"
+          :key="'midia-' + u"
+          style="margin-top: 8px"
+        >
+          <img
+            v-if="isGifOuImg(u)"
+            :src="normalizarUrl(u)"
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+            loading="lazy"
+          />
+          <video
+            v-else-if="isVideo(u)"
+            :src="normalizarUrl(u)"
+            controls
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+          ></video>
+        </div>
+
         <div class="row" style="justify-content: flex-end; margin-top: 8px">
           <button @click="abrirCoreo(c)">Editar</button>
         </div>
@@ -137,6 +251,7 @@ async function apagarCoreo() {
       <label>Duração (m:ss)<input v-model="form.duracao" placeholder="ex: 3:50" /></label>
       <label>Link YouTube<input v-model="form.youtube" /></label>
       <label>Link Spotify<input v-model="form.spotify" /></label>
+      <label>Vídeos / GIFs / links (um por linha)<textarea v-model="form.links"></textarea></label>
       <label>Notas<textarea v-model="form.notas"></textarea></label>
       <div class="row" style="margin-top: 16px">
         <button class="pri" type="submit">Guardar</button>
@@ -158,6 +273,28 @@ async function apagarCoreo() {
       </label>
       <label>Início (m:ss)<input v-model="formCoreo.ini" /></label>
       <label>Fim (m:ss)<input v-model="formCoreo.fim" /></label>
+
+      <label>Upload de vídeo / GIF
+        <input type="file" accept="video/*,image/gif,image/*" @change="aoEscolherMidiaCoreo" />
+      </label>
+      <div v-if="formCoreo.midia" style="margin-top: 8px">
+        <video
+          v-if="(formCoreo.midiaTipo || '').startsWith('video/')"
+          :src="formCoreo.midia"
+          controls
+          style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--line);"
+        ></video>
+        <img
+          v-else
+          :src="formCoreo.midia"
+          style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--line);"
+        />
+        <div style="margin-top: 4px">
+          <button type="button" class="dng" @click="formCoreo.midia = ''; formCoreo.midiaTipo = ''">Remover ficheiro</button>
+        </div>
+      </div>
+
+      <label>Vídeos / GIFs / links (um por linha)<textarea v-model="formCoreo.links"></textarea></label>
       <label>Notas<textarea v-model="formCoreo.notas"></textarea></label>
       <div class="row" style="margin-top: 16px">
         <button class="pri" type="submit">Guardar</button>

@@ -48,12 +48,19 @@ const days = f => Math.ceil((new Date(`${f.data}T${f.hora || '00:00'}`) - Date.n
 const dl = f => { const d = days(f); return d < 0 ? 'já passou' : d === 0 ? 'é hoje' : `faltam ${d} dias` }
 const festivaisOrdenados = computed(() => [...state.festivais].sort((a, b) => a.data.localeCompare(b.data)))
 
+// Helpers para ler listas guardadas como string (compatível com dados antigos)
+function paraLista(val) {
+  if (Array.isArray(val)) return val.filter(Boolean)
+  return String(val || '').split('\n').map(x => x.trim()).filter(Boolean)
+}
+
 // --- Modal de detalhes do festival ---
 const festivalAbertoId = ref(null)
 const festivalAberto = computed(() => state.festivais.find(f => f.id === festivalAbertoId.value) || null)
 
 function abrirFestival(id) {
   festivalAbertoId.value = id
+  cancelarEdicaoPosicao()
 }
 
 function contagemPresenca(f, status) {
@@ -71,18 +78,68 @@ function corEstandarte(nome) {
   return CORES[e?.cor] || 'var(--line)'
 }
 
-// --- Posições Altos / Baixos ---
-const novaPos = ref({ coreo: '', pessoa: '', estandarte: '', entra: 'Baixos', sai: 'Altos' })
+// Estandartes a levar: junta os selecionados no festival + os que estão nas posições
+function estandartesALevar(f) {
+  const base = paraLista(f.estandartes)
+  const dasPosicoes = (f.posicoes || []).map(p => p.estandarte).filter(Boolean)
+  return [...new Set([...base, ...dasPosicoes])]
+}
 
-async function adicionarPosicao(f) {
+// --- Posições ---
+const editandoPosId = ref(null)
+const novaPos = ref({ musica: '', coreo: '', pessoa: '', estandarte: '', entra: 'Baixos', sai: 'Altos' })
+
+function editarPosicao(p) {
+  editandoPosId.value = p.id
+  novaPos.value = {
+    musica: p.musica || '',
+    coreo: p.coreo || '',
+    pessoa: p.pessoa || '',
+    estandarte: p.estandarte || '',
+    entra: p.entra || 'Baixos',
+    sai: SAIDAS.includes(p.sai) ? p.sai : 'Altos'
+  }
+}
+
+function cancelarEdicaoPosicao() {
+  editandoPosId.value = null
+  novaPos.value = { musica: '', coreo: '', pessoa: '', estandarte: '', entra: 'Baixos', sai: 'Altos' }
+}
+
+async function guardarPosicao(f) {
   if (!novaPos.value.coreo || !novaPos.value.pessoa) return
-  const posicoes = [...(f.posicoes || []), { ...novaPos.value, id: Math.random().toString(36).slice(2, 9) }]
-  await atualizar('festivais', f.id, { posicoes })
-  novaPos.value = { coreo: '', pessoa: '', estandarte: '', entra: 'Baixos', sai: 'Altos' }
+  let posicoes = [...(f.posicoes || [])]
+
+  if (editandoPosId.value) {
+    const idx = posicoes.findIndex(p => p.id === editandoPosId.value)
+    if (idx !== -1) posicoes[idx] = { ...novaPos.value, id: editandoPosId.value }
+    await atualizar('festivais', f.id, { posicoes })
+    cancelarEdicaoPosicao()
+  } else {
+    posicoes.push({ ...novaPos.value, id: Math.random().toString(36).slice(2, 9) })
+    await atualizar('festivais', f.id, { posicoes })
+    // Mantém a música, coreografia, entrada e saída para adicionares logo a próxima pessoa
+    novaPos.value.pessoa = ''
+    novaPos.value.estandarte = ''
+  }
 }
 
 async function removerPosicao(f, posId) {
   const posicoes = (f.posicoes || []).filter(p => p.id !== posId)
+  await atualizar('festivais', f.id, { posicoes })
+  if (editandoPosId.value === posId) cancelarEdicaoPosicao()
+}
+
+async function moverPosicao(f, index, direcao) {
+  const posicoes = [...(f.posicoes || [])]
+  const novoIndex = index + direcao
+  if (novoIndex < 0 || novoIndex >= posicoes.length) return
+
+  // Troca a linha atual com a de cima (-1) ou a de baixo (+1)
+  const temp = posicoes[index]
+  posicoes[index] = posicoes[novoIndex]
+  posicoes[novoIndex] = temp
+
   await atualizar('festivais', f.id, { posicoes })
 }
 
@@ -90,27 +147,50 @@ async function removerPosicao(f, posId) {
 const formAberto = ref(false)
 const editandoId = ref(null)
 const form = ref({
-  nome: '', data: '', hora: '', chegada: '', local: '', palco: '', musicas: '', estandartes: ''
+  nome: '', data: '', hora: '', chegada: '', local: '', palco: '',
+  musicasSel: [], estandartesSel: []
 })
 
 function abrirNovo() {
   editandoId.value = null
-  form.value = { nome: '', data: '', hora: '', chegada: '', local: '', palco: '', musicas: '', estandartes: '' }
+  form.value = {
+    nome: '', data: '', hora: '', chegada: '', local: '', palco: '',
+    musicasSel: [], estandartesSel: []
+  }
   formAberto.value = true
 }
 
 function abrirEditar(f) {
   editandoId.value = f.id
-  form.value = { ...f }
+  form.value = {
+    nome: f.nome || '',
+    data: f.data || '',
+    hora: f.hora || '',
+    chegada: f.chegada || '',
+    local: f.local || '',
+    palco: f.palco || '',
+    musicasSel: paraLista(f.musicas),
+    estandartesSel: paraLista(f.estandartes)
+  }
   formAberto.value = true
 }
 
 async function guardarFestival() {
   if (!form.value.nome || !form.value.data) return
+  const payload = {
+    nome: form.value.nome,
+    data: form.value.data,
+    hora: form.value.hora,
+    chegada: form.value.chegada,
+    local: form.value.local,
+    palco: form.value.palco,
+    musicas: form.value.musicasSel.join('\n'),
+    estandartes: form.value.estandartesSel.join('\n')
+  }
   if (editandoId.value) {
-    await atualizar('festivais', editandoId.value, form.value)
+    await atualizar('festivais', editandoId.value, payload)
   } else {
-    await criar('festivais', { ...form.value, pres: {}, posicoes: [] })
+    await criar('festivais', { ...payload, pres: {}, posicoes: [] })
   }
   formAberto.value = false
 }
@@ -127,7 +207,7 @@ async function apagarFestival() {
   <div class="bar">
     <div>
       <h2>Calendário de festivais</h2>
-      <p class="sub">Clica num festival para ver detalhes, presenças e posições Altos / Baixos.</p>
+      <p class="sub">Clica num festival para ver detalhes, presenças e posições.</p>
     </div>
     <button class="pri" @click="abrirNovo">＋ Novo festival</button>
   </div>
@@ -180,27 +260,47 @@ async function apagarFestival() {
       <span class="tag">{{ dl(festivalAberto) }}</span>
       <span class="tag" style="margin-left: 6px">{{ festivalAberto.palco || 'Palco por definir' }}</span>
 
-      <h3 style="margin-top: 18px">Posições Altos / Baixos</h3>
+      <h3 style="margin-top: 18px">Posições</h3>
       <div class="wrap">
         <table v-if="(festivalAberto.posicoes || []).length">
           <thead>
-            <tr><th>Coreografia</th><th>Pessoa</th><th>Estandarte</th><th>Entra por</th><th>Sai para</th><th></th></tr>
+            <tr>
+              <th>Música</th>
+              <th>Coreografia</th>
+              <th>Pessoa</th>
+              <th>Estandarte</th>
+              <th>Entra por</th>
+              <th>Sai para</th>
+              <th></th>
+            </tr>
           </thead>
           <tbody>
-            <tr v-for="p in festivalAberto.posicoes" :key="p.id">
-              <td>{{ p.coreo }}</td>
-              <td><b>{{ p.pessoa }}</b></td>
-              <td>{{ p.estandarte }}</td>
-              <td><span class="tag ok">{{ p.entra }}</span></td>
-              <td><span class="tag">{{ p.sai }}</span></td>
-              <td><button class="dng" @click="removerPosicao(festivalAberto, p.id)">✕</button></td>
-            </tr>
+            <tr v-for="(p, i) in festivalAberto.posicoes" :key="p.id">
+            <td>{{ p.musica || '—' }}</td>
+            <td>{{ p.coreo }}</td>
+            <td><b>{{ p.pessoa }}</b></td>
+            <td>{{ p.estandarte }}</td>
+            <td><span class="tag">{{ p.entra }}</span></td>
+            <td><span class="tag">{{ p.sai }}</span></td>
+            <td>
+              <div class="row" style="flex-wrap: nowrap; gap: 4px">
+                <button type="button" @click="moverPosicao(festivalAberto, i, -1)" :disabled="i === 0" title="Subir">↑</button>
+                <button type="button" @click="moverPosicao(festivalAberto, i, 1)" :disabled="i === festivalAberto.posicoes.length - 1" title="Descer">↓</button>
+                <button type="button" @click="editarPosicao(p)" title="Editar">✎</button>
+                <button type="button" class="dng" @click="removerPosicao(festivalAberto, p.id)" title="Remover">✕</button>
+              </div>
+            </td>
+          </tr>
           </tbody>
         </table>
         <p v-else class="empty">Ainda sem posições definidas.</p>
       </div>
 
-      <form class="row" style="margin-top: 10px" @submit.prevent="adicionarPosicao(festivalAberto)">
+      <form class="row" style="margin-top: 10px" @submit.prevent="guardarPosicao(festivalAberto)">
+        <select v-model="novaPos.musica" style="width: auto">
+          <option value="">Música...</option>
+          <option v-for="m in state.musicas" :key="m.id" :value="m.nome">{{ m.nome }}</option>
+        </select>
         <input v-model="novaPos.coreo" placeholder="Coreografia" style="flex: 1; min-width: 120px" />
         <select v-model="novaPos.pessoa" style="width: auto">
           <option value="">Pessoa...</option>
@@ -216,18 +316,20 @@ async function apagarFestival() {
         <select v-model="novaPos.sai" style="width: auto">
           <option v-for="x in SAIDAS" :key="x" :value="x">{{ x }}</option>
         </select>
-        <button class="pri" type="submit">＋ Adicionar</button>
+        <button class="pri" type="submit">{{ editandoPosId ? 'Guardar' : '＋ Adicionar' }}</button>
+        <button v-if="editandoPosId" type="button" @click="cancelarEdicaoPosicao">Cancelar</button>
       </form>
 
       <h3 style="margin-top: 18px">Estandartes a levar</h3>
       <div class="chips">
         <span
-          v-for="nome in (festivalAberto.estandartes || '').split('\n').filter(Boolean)"
+          v-for="nome in estandartesALevar(festivalAberto)"
           :key="nome"
           class="tag"
         >
           <span class="dot" :style="{ background: corEstandarte(nome) }"></span>{{ nome }}
         </span>
+        <span v-if="!estandartesALevar(festivalAberto).length" class="sub">Nenhum estandarte selecionado.</span>
       </div>
 
       <h3 style="margin-top: 18px">
@@ -271,8 +373,25 @@ async function apagarFestival() {
       <label>Hora de chegada<input v-model="form.chegada" type="time" /></label>
       <label>Local<input v-model="form.local" /></label>
       <label>Palco (tamanho, limites)<input v-model="form.palco" /></label>
-      <label>Músicas (uma por linha)<textarea v-model="form.musicas"></textarea></label>
-      <label>Estandartes (um por linha)<textarea v-model="form.estandartes"></textarea></label>
+
+      <label>Músicas</label>
+      <div class="row" style="margin-top: 6px">
+        <label v-for="m in state.musicas" :key="m.id" class="ck">
+          <input type="checkbox" v-model="form.musicasSel" :value="m.nome" style="width: auto; margin-right: 6px" />
+          {{ m.nome }}
+        </label>
+        <span v-if="!state.musicas.length" class="sub">Ainda sem músicas criadas.</span>
+      </div>
+
+      <label>Estandartes</label>
+      <div class="row" style="margin-top: 6px">
+        <label v-for="e in state.estandartes" :key="e.id" class="ck">
+          <input type="checkbox" v-model="form.estandartesSel" :value="e.nome" style="width: auto; margin-right: 6px" />
+          <span class="dot" :style="{ background: CORES[e.cor] || 'var(--line)' }"></span>{{ e.nome }}
+        </label>
+        <span v-if="!state.estandartes.length" class="sub">Ainda sem estandartes criados.</span>
+      </div>
+
       <div class="row" style="margin-top: 16px">
         <button class="pri" type="submit">Guardar</button>
         <button type="button" @click="formAberto = false">Cancelar</button>

@@ -19,7 +19,7 @@ const membroAberto = computed(() => state.membros.find(m => m.id === membroAbert
 
 const formAberto = ref(false)
 const editandoId = ref(null)
-const form = ref({ nome: '', rank: 'Carrega', cor: '', objetivos: '', notas: '' })
+const form = ref({ nome: '', rank: 'Carrega', cor: '', foto: '', objetivos: '', notas: '' })
 
 function totalSabe(obj) {
   return Object.values(obj || {}).filter(x => x === 'Sabe').length
@@ -27,8 +27,18 @@ function totalSabe(obj) {
 
 function abrirNovo() {
   editandoId.value = null
-  form.value = { nome: '', rank: 'Carrega', cor: '', objetivos: '', notas: '' }
+  form.value = { nome: '', rank: 'Carrega', cor: '', foto: '', objetivos: '', notas: '' }
   formAberto.value = true
+}
+
+function aoEscolherFoto(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    form.value.foto = reader.result
+  }
+  reader.readAsDataURL(file)
 }
 
 function abrirEditar(m) {
@@ -142,6 +152,17 @@ async function atualizarEstado(membro, campo, itemId, valor) {
         </select>
       </label>
       <label>Cor do avatar</label>
+      <label>Foto de perfil
+        <input type="file" accept="image/*" @change="aoEscolherFoto" />
+      </label>
+      <div v-if="form.foto" class="row" style="margin-top: 8px">
+        <img
+          :src="form.foto"
+          alt="Pré-visualização"
+          style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line);"
+        />
+        <button type="button" class="dng" @click="form.foto = ''">Remover foto</button>
+      </div>
       <div class="row" style="margin-top: 6px">
         <label v-for="c in COL" :key="c" class="pk">
           <input type="radio" v-model="form.cor" :value="c" />

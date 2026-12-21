@@ -6,7 +6,16 @@ import Avatar from '../components/Avatar.vue'
 
 const formAberto = ref(false)
 const editandoId = ref(null)
-const form = ref({ nome: '', estado: 'Ativo', tipo: 'Individual', links: '', como: '', estandarte: '' })
+const form = ref({
+  nome: '',
+  estado: 'Ativo',
+  tipo: 'Individual',
+  links: '',
+  midia: '',
+  midiaTipo: '',
+  como: '',
+  estandarte: ''
+})
 
 function quemSabe(passoId) {
   return state.membros.filter(m => m.sp && m.sp[passoId] === 'Sabe')
@@ -16,16 +25,48 @@ function linksList(str) {
   return String(str || '').split('\n').map(x => x.trim()).filter(Boolean)
 }
 
+function normalizarUrl(u) {
+  return u.startsWith('http') ? u : 'https://' + u
+}
+
+function isGifOuImg(u) {
+  return /\.(gif|png|jpe?g|webp)(\?.*)?$/i.test(u)
+}
+
+function isVideo(u) {
+  return /\.(mp4|webm|ogg)(\?.*)?$/i.test(u)
+}
+
 function abrirNovo() {
   editandoId.value = null
-  form.value = { nome: '', estado: 'Ativo', tipo: 'Individual', links: '', como: '', estandarte: '' }
+  form.value = {
+    nome: '',
+    estado: 'Ativo',
+    tipo: 'Individual',
+    links: '',
+    midia: '',
+    midiaTipo: '',
+    como: '',
+    estandarte: ''
+  }
   formAberto.value = true
 }
 
 function abrirEditar(p) {
   editandoId.value = p.id
-  form.value = { ...p }
+  form.value = { midia: '', midiaTipo: '', ...p }
   formAberto.value = true
+}
+
+function aoEscolherMidia(e) {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = () => {
+    form.value.midia = reader.result
+    form.value.midiaTipo = file.type
+  }
+  reader.readAsDataURL(file)
 }
 
 async function guardar() {
@@ -63,19 +104,57 @@ async function apagar() {
 
       <p v-if="p.como" style="margin: 8px 0">{{ p.como }}</p>
 
-      <div v-if="linksList(p.links).length" class="chips" style="margin-top: 8px">
-        <a
-          v-for="u in linksList(p.links)"
-          :key="u"
-          class="tag lk"
-          :href="u.startsWith('http') ? u : 'https://' + u"
-          target="_blank"
-          rel="noopener"
-        >
-          ▶ {{ u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 32) }}
-        </a>
+      <!-- Ficheiro carregado (vídeo ou GIF) -->
+      <div v-if="p.midia" style="margin-top: 8px">
+        <video
+          v-if="(p.midiaTipo || '').startsWith('video/')"
+          :src="p.midia"
+          controls
+          style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+        ></video>
+        <img
+          v-else
+          :src="p.midia"
+          style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+        />
       </div>
-      <p v-else class="sub" style="margin: 8px 0">Sem vídeos ainda.</p>
+
+      <!-- Links externos e respetivas pré-visualizações -->
+      <template v-if="linksList(p.links).length">
+        <div class="chips" style="margin-top: 8px">
+          <a
+            v-for="u in linksList(p.links)"
+            :key="u"
+            class="tag lk"
+            :href="normalizarUrl(u)"
+            target="_blank"
+            rel="noopener"
+          >
+            ▶ {{ u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 32) }}
+          </a>
+        </div>
+
+        <div
+          v-for="u in linksList(p.links).filter(x => isGifOuImg(x) || isVideo(x))"
+          :key="'midia-' + u"
+          style="margin-top: 8px"
+        >
+          <img
+            v-if="isGifOuImg(u)"
+            :src="normalizarUrl(u)"
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+            loading="lazy"
+          />
+          <video
+            v-else-if="isVideo(u)"
+            :src="normalizarUrl(u)"
+            controls
+            style="max-width: 100%; border-radius: 8px; border: 1px solid var(--line);"
+          ></video>
+        </div>
+      </template>
+
+      <p v-else-if="!p.midia" class="sub" style="margin: 8px 0">Sem vídeos ainda.</p>
 
       <p class="sub" style="margin: 10px 0 0">Quem sabe</p>
       <div class="avs">
@@ -102,6 +181,27 @@ async function apagar() {
           <option>Duplo</option>
         </select>
       </label>
+
+      <label>Upload de vídeo / GIF
+        <input type="file" accept="video/*,image/gif,image/*" @change="aoEscolherMidia" />
+      </label>
+      <div v-if="form.midia" style="margin-top: 8px">
+        <video
+          v-if="(form.midiaTipo || '').startsWith('video/')"
+          :src="form.midia"
+          controls
+          style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--line);"
+        ></video>
+        <img
+          v-else
+          :src="form.midia"
+          style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid var(--line);"
+        />
+        <div style="margin-top: 4px">
+          <button type="button" class="dng" @click="form.midia = ''; form.midiaTipo = ''">Remover ficheiro</button>
+        </div>
+      </div>
+
       <label>Vídeos / links (um por linha)<textarea v-model="form.links"></textarea></label>
       <label>Como fazer<textarea v-model="form.como"></textarea></label>
       <div class="row" style="margin-top: 16px">

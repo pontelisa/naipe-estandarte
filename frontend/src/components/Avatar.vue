@@ -15,8 +15,14 @@ const bg = computed(() => {
 
 <template>
   <span class="avw" tabindex="0" :data-n="membro.nome">
-    <span class="av" :style="{ background: bg }">
-      {{ (membro.nome || '?')[0] }}
+    <span class="av" :style="{ background: bg, overflow: 'hidden' }">
+      <img
+        v-if="membro.foto"
+        :src="membro.foto"
+        :alt="membro.nome"
+        style="width: 100%; height: 100%; object-fit: cover; display: block;"
+      />
+      <template v-else>{{ (membro.nome || '?')[0] }}</template>
     </span>
   </span>
 </template>

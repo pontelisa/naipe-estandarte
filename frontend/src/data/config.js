@@ -11,7 +11,7 @@ export const RANKS = ['Carrega', 'Tuno', 'Instituno']
 export const RO = { Instituno: 0, Tuno: 1, Carrega: 2 }
 export const EST = ['Sabe', 'A aprender', 'Em progresso', 'Não sabe']
 export const ENTRADAS = ['Altos', 'Baixos', 'Já em palco']
-export const SAIDAS = ['Altos', 'Baixos', 'Público']
+export const SAIDAS = ['Altos', 'Baixos']
 export const COL = ['#1d4fa3', '#1f7a57', '#b3202f', '#8a5cc2', '#c27a1f', '#0f8aa6', '#c2417f']
 
 export const PAGES = [

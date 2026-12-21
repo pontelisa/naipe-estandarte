@@ -38,8 +38,9 @@ function aoClicarFundo(e) {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 22px;
-  width: min(740px, 95vw);
+  width: min(1100px, 94vw); 
   max-height: 90vh;
   overflow-y: auto;
 }
+
 </style>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { state, criar, atualizar, remover } from '../data/state.js'
 import { CORES } from '../data/config.js'
 import Modal from '../components/Modal.vue'
@@ -8,6 +8,7 @@ const formAberto = ref(false)
 const editandoId = ref(null)
 const form = ref({
   nome: '',
+  quantidade: 1,
   tipo: 'Fino',
   cor: 'Azul',
   uso: 'Treino + Palco',
@@ -17,10 +18,15 @@ const form = ref({
   notas: ''
 })
 
+const estandartesOrdenados = computed(() =>
+  [...state.estandartes].sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt'))
+)
+
 function abrirNovo() {
   editandoId.value = null
   form.value = {
     nome: '',
+    quantidade: 1,
     tipo: 'Fino',
     cor: 'Azul',
     uso: 'Treino + Palco',
@@ -34,7 +40,7 @@ function abrirNovo() {
 
 function abrirEditar(e) {
   editandoId.value = e.id
-  form.value = { ...e }
+  form.value = { ...e, quantidade: e.quantidade ?? 1 }
   formAberto.value = true
 }
 
@@ -66,10 +72,11 @@ function resumo(e) {
   </div>
 
   <div class="grid">
-    <div v-for="e in state.estandartes" :key="e.id" class="card">
+    <div v-for="e in estandartesOrdenados" :key="e.id" class="card">
       <h3>
         <span class="dot" :style="{ background: CORES[e.cor] || 'var(--line)' }"></span>
         {{ e.nome }}
+        <span class="tag" style="margin-left: 6px">×{{ e.quantidade ?? 1 }}</span>
       </h3>
       <p class="sub">{{ resumo(e) }}</p>
       <p v-if="e.com" style="margin: 8px 0">Está com: {{ e.com }}</p>
@@ -81,6 +88,9 @@ function resumo(e) {
   <Modal :aberta="formAberto" :titulo="editandoId ? 'Editar estandarte' : 'Novo estandarte'" @fechar="formAberto = false">
     <form @submit.prevent="guardar">
       <label>Nome<input v-model="form.nome" required /></label>
+      <label>Quantidade
+        <input v-model.number="form.quantidade" type="number" min="1" required />
+      </label>
       <label>Tipo
         <select v-model="form.tipo">
           <option>Fino</option>
