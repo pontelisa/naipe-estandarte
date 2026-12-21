@@ -340,7 +340,16 @@
       "palco": "Palco de 8 x 5 m, teto a 4 m",
       "musicas": "Povo Lusitano\nSegredos de Leiria",
       "estandartes": "Fino Instituna Azul\nFino Instituna Verde\nFino Instituna Misto",
-      "pres": {},
+      "pres": {
+        "nickstick": "Vai",
+        "rainho": "Talvez",
+        "elisa": "Vai",
+        "xingola": "Vai",
+        "nuno": "Talvez",
+        "supino": "Talvez",
+        "8959aoo": "Talvez",
+        "larissa": "Talvez"
+      },
       "posicoes": [
         {
           "musica": "Segredos de Leiria",
@@ -373,13 +382,23 @@
           "musica": "Medley",
           "coreo": "2a musica",
           "pessoa": "NickStick",
-          "estandarte": "",
+          "estandarte": "Cidade de Leiria",
           "entra": "Baixos",
-          "sai": "Altos",
+          "sai": "Baixos",
           "id": "dvaro8i"
         }
       ]
     }
   ],
-  "ensaios": []
+  "ensaios": [
+    {
+      "data": "2026-12-21",
+      "quem": "yapa",
+      "treino": "yapa yapa",
+      "mal": "yapa yapa 2",
+      "obj": "xd",
+      "links": "",
+      "id": "sk8lvax"
+    }
+  ]
 }

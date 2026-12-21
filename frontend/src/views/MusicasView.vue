@@ -63,16 +63,18 @@ function abrirCoreo(c = null) {
   coreoAberto.value = true
 }
 
-function aoEscolherMidiaCoreo(e) {
+async function aoEscolherMidiaCoreo(e) {
   const file = e.target.files?.[0]
   if (!file) return
-  const reader = new FileReader()
-  reader.onload = () => {
-    formCoreo.value.midia = reader.result
-    formCoreo.value.midiaTipo = file.type
-  }
-  reader.readAsDataURL(file)
+  const fd = new FormData()
+  fd.append('ficheiro', file)
+  const res = await fetch('http://localhost:3000/api/upload', { method: 'POST', body: fd })
+  if (!res.ok) return alert('Erro ao fazer upload do ficheiro')
+  const data = await res.json()
+  formCoreo.value.midia = data.url
+  formCoreo.value.midiaTipo = data.tipo
 }
+
 
 async function guardarCoreo() {
   const m = musicaAberta.value

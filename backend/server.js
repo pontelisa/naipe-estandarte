@@ -5,39 +5,45 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// Configuração de onde e com que nome guardar cada ficheiro
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname)
-    const nomeUnico = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`
-    cb(null, nomeUnico)
-  }
-})
-const upload = multer({ storage })
-
-// Permite ao frontend abrir os ficheiros em http://localhost:3000/uploads/...
-app.use('/uploads', express.static(uploadsDir))
-
-// Rota para fazer upload de um vídeo ou GIF
-app.post('/api/upload', upload.single('ficheiro'), (req, res) => {
-  if (!req.file) return res.status(400).json({ erro: 'Nenhum ficheiro enviado' })
-  res.json({
-    url: `http://localhost:3000/uploads/${req.file.filename}`,
-    tipo: req.file.mimetype
-  })
-})
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(__dirname, 'db.json');
+const uploadsDir = path.join(__dirname, 'uploads');
 const PORT = process.env.PORT || 3000;
+
+// Cria a pasta backend/uploads se ainda não existir
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
 
 const COLECOES = ['membros', 'passos', 'estandartes', 'musicas', 'festivais', 'ensaios'];
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '200mb' }))
-app.use(express.urlencoded({ limit: '200mb', extended: true }))
+app.use(express.json({ limit: '200mb' }));
+app.use(express.urlencoded({ limit: '200mb', extended: true }));
+
+// Configuração de onde e com que nome guardar cada ficheiro
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const nomeUnico = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
+    cb(null, nomeUnico);
+  }
+});
+const upload = multer({ storage });
+
+// Permite ao frontend abrir os ficheiros em http://localhost:3000/uploads/...
+app.use('/uploads', express.static(uploadsDir));
+
+// Rota para fazer upload de um vídeo ou GIF
+app.post('/api/upload', upload.single('ficheiro'), (req, res) => {
+  if (!req.file) return res.status(400).json({ erro: 'Nenhum ficheiro enviado' });
+  res.json({
+    url: `http://localhost:${PORT}/uploads/${req.file.filename}`,
+    tipo: req.file.mimetype
+  });
+});
 
 // Helpers para ler e guardar no db.json
 function lerDB() {

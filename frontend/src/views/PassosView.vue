@@ -58,16 +58,18 @@ function abrirEditar(p) {
   formAberto.value = true
 }
 
-function aoEscolherMidia(e) {
+async function aoEscolherMidia(e) {
   const file = e.target.files?.[0]
   if (!file) return
-  const reader = new FileReader()
-  reader.onload = () => {
-    form.value.midia = reader.result
-    form.value.midiaTipo = file.type
-  }
-  reader.readAsDataURL(file)
+  const fd = new FormData()
+  fd.append('ficheiro', file)
+  const res = await fetch('http://localhost:3000/api/upload', { method: 'POST', body: fd })
+  if (!res.ok) return alert('Erro ao fazer upload do ficheiro')
+  const data = await res.json()
+  form.value.midia = data.url
+  form.value.midiaTipo = data.tipo
 }
+
 
 async function guardar() {
   if (!form.value.nome) return
