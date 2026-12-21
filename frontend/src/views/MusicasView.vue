@@ -63,16 +63,18 @@ function abrirCoreo(c = null) {
   coreoAberto.value = true
 }
 
-function aoEscolherMidiaCoreo(e) {
+async function aoEscolherMidiaCoreo(e) {
   const file = e.target.files?.[0]
   if (!file) return
-  const reader = new FileReader()
-  reader.onload = () => {
-    formCoreo.value.midia = reader.result
-    formCoreo.value.midiaTipo = file.type
-  }
-  reader.readAsDataURL(file)
+  const fd = new FormData()
+  fd.append('ficheiro', file)
+  const res = await fetch('http://localhost:3000/api/upload', { method: 'POST', body: fd })
+  if (!res.ok) return alert('Erro ao fazer upload do ficheiro')
+  const data = await res.json()
+  formCoreo.value.midia = data.url
+  formCoreo.value.midiaTipo = data.tipo
 }
+
 
 async function guardarCoreo() {
   const m = musicaAberta.value
@@ -111,6 +113,17 @@ function isGifOuImg(u) {
 function isVideo(u) {
   return /\.(mp4|webm|ogg)(\?.*)?$/i.test(u)
 }
+
+async function moverCoreo(idx, dir) {
+  const m = musicaAberta.value
+  if (!m) return
+  const cs = [...(m.cs || [])]
+  const novoIdx = idx + dir
+  if (novoIdx < 0 || novoIdx >= cs.length) return
+  ;[cs[idx], cs[novoIdx]] = [cs[novoIdx], cs[idx]]
+  await atualizar('musicas', m.id, { cs })
+}
+
 </script>
 
 <template>
@@ -173,7 +186,7 @@ function isVideo(u) {
       <p v-if="musicaAberta.notas">{{ musicaAberta.notas }}</p>
 
       <h3>Coreografias</h3>
-      <div v-for="c in (musicaAberta.cs || [])" :key="c.id" class="card" style="margin-bottom: 8px">
+        <div v-for="(c, idx) in (musicaAberta.cs || [])" :key="c.id" class="card" style="margin-bottom: 8px">
         <div class="row" style="justify-content: space-between">
           <b>{{ c.nome }}</b>
           <span class="tag" :class="c.estado === 'Ativo' ? 'ok' : 'off'">{{ c.estado }}</span>
@@ -231,7 +244,9 @@ function isVideo(u) {
         </div>
 
         <div class="row" style="justify-content: flex-end; margin-top: 8px">
-          <button @click="abrirCoreo(c)">Editar</button>
+          <button type="button" :disabled="idx === 0" @click="moverCoreo(idx, -1)" title="Subir">↑</button>
+          <button type="button" :disabled="idx === (musicaAberta.cs || []).length - 1" @click="moverCoreo(idx, 1)" title="Descer">↓</button>
+          <button type="button" @click="abrirCoreo(c)">Editar</button>
         </div>
       </div>
       <div v-if="!(musicaAberta.cs || []).length" class="empty">Sem coreografias. Acrescenta a primeira.</div>
