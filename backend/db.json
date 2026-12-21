@@ -1,0 +1,93 @@
+{
+  "membros": [
+    { "id": "nickstick", "nome": "NickStick", "rank": "Tuno", "sp": {}, "sc": {} },
+    { "id": "rainho", "nome": "Rainho", "rank": "Instituno", "sp": {}, "sc": {} },
+    { "id": "elisa", "nome": "Elisa", "rank": "Carrega", "sp": {}, "sc": {} },
+    { "id": "xingola", "nome": "Xingola", "rank": "Carrega", "sp": {}, "sc": {} },
+    { "id": "nuno", "nome": "Nuno", "rank": "Carrega", "sp": {}, "sc": {} },
+    { "id": "supino", "nome": "Supino", "rank": "Carrega", "sp": {}, "sc": {} },
+    { "id": "larissa", "nome": "Larissa", "rank": "Carrega", "sp": {}, "sc": {} }
+  ],
+  "passos": [
+    { "id": "remo", "nome": "Remo", "estado": "Ativo" },
+    { "id": "pizza", "nome": "Pizza", "estado": "Ativo" }
+  ],
+  "estandartes": [
+    { "id": "e0", "nome": "Fino Instituna Azul", "tipo": "Fino", "cor": "Azul" },
+    { "id": "e1", "nome": "Fino Instituna Verde", "tipo": "Fino", "cor": "Verde" },
+    { "id": "e2", "nome": "Fino Instituna Misto", "tipo": "Fino", "cor": "Misto" },
+    { "id": "e3", "nome": "Gordo Instituna Azul", "tipo": "Gordo", "cor": "Azul" },
+    { "id": "e4", "nome": "Gordo Instituna Verde", "tipo": "Gordo", "cor": "Verde" },
+    { "id": "e5", "nome": "Paneleiro 1 (Azul)", "tipo": "Paneleiro", "cor": "Azul" },
+    { "id": "e6", "nome": "Paneleiro 2 (Verde)", "tipo": "Paneleiro", "cor": "Verde" }
+  ],
+  "musicas": [
+    {
+      "id": "balada",
+      "nome": "Balada de Despedida",
+      "duracao": "5:14",
+      "spotify": "https://open.spotify.com/intl-pt/track/3kY3LBGANITCT9gxWKdSU7?si=cd0e501fd8a543b9",
+      "cs": [{ "id": "balada0", "nome": "1.ª coreografia", "estado": "Ativo", "ini": "", "fim": "" }]
+    },
+    {
+      "id": "filha",
+      "nome": "Filha do Mar",
+      "duracao": "4:59",
+      "spotify": "https://open.spotify.com/intl-pt/track/7euXXbR3YFOSdNO7fQUDtb?si=37937cecf5f844c2",
+      "cs": [{ "id": "filha0", "nome": "Coreo do Hoje do Duarte e da Abobrinha", "estado": "Ativo", "ini": "0:10", "fim": "0:30" }]
+    },
+    {
+      "id": "povo",
+      "nome": "Povo Lusitano",
+      "duracao": "3:50",
+      "spotify": "https://open.spotify.com/intl-pt/track/3IPPQ9yfMaJA4ceSOtxC6T?si=4a51dd64c6064454",
+      "cs": [
+        { "id": "povo0", "nome": "1.º verso", "estado": "Ativo", "ini": "0:10", "fim": "0:30" },
+        { "id": "povo1", "nome": "2.º refrão", "estado": "Ativo", "ini": "2:00", "fim": "2:20" }
+      ]
+    },
+    {
+      "id": "hoje",
+      "nome": "Hoje",
+      "duracao": "3:26",
+      "youtube": "https://youtu.be/8TVm75LZ9WM",
+      "spotify": "https://open.spotify.com/intl-pt/track/02ewFHlUt6KHRY9yVp2ALq?si=383f519054c94d49",
+      "cs": [{ "id": "hoje0", "nome": "1.ª coreografia", "estado": "Ativo", "ini": "2:00", "fim": "2:20" }]
+    },
+    {
+      "id": "maria",
+      "nome": "Maria do Mar",
+      "duracao": "4:22",
+      "spotify": "https://open.spotify.com/intl-pt/track/5nmh0VI96VOOK80gCaXeCM?si=572b85734f674418",
+      "cs": [{ "id": "maria0", "nome": "Entrada Delicada Nova", "estado": "Ativo", "ini": "", "fim": "" }]
+    },
+    {
+      "id": "segredos",
+      "nome": "Segredos de Leiria",
+      "cs": [{ "id": "segredos0", "nome": "Introdução", "estado": "Ativo", "ini": "", "fim": "" }]
+    },
+    { "id": "acordes", "nome": "Acordes Apaixonados", "cs": [] },
+    { "id": "ze", "nome": "Vai-te Embora Ó Zé", "cs": [] },
+    { "id": "pilinha", "nome": "Pilinha", "cs": [] }
+  ],
+  "festivais": [
+    {
+      "id": "notas",
+      "nome": "IX Notas Soltas do Mondego",
+      "data": "2027-05-07",
+      "hora": "21:00",
+      "chegada": "19:00",
+      "local": "Coimbra",
+      "palco": "Palco de 8 x 5 m, teto a 4 m",
+      "musicas": "Povo Lusitano\nSegredos de Leiria",
+      "estandartes": "Fino Instituna Azul\nFino Instituna Verde\nFino Instituna Misto",
+      "pres": {},
+      "posicoes": [
+        { "id": "p1", "coreo": "1.º verso", "pessoa": "NickStick", "estandarte": "Fino Instituna Azul", "entra": "Baixos", "sai": "Altos" },
+        { "id": "p2", "coreo": "1.º verso", "pessoa": "Rainho", "estandarte": "Fino Instituna Verde", "entra": "Baixos", "sai": "Altos" },
+        { "id": "p3", "coreo": "1.º verso", "pessoa": "Elisa", "estandarte": "Fino Instituna Misto", "entra": "Altos", "sai": "Público" }
+      ]
+    }
+  ],
+  "ensaios": []
+}
